@@ -75,6 +75,7 @@ interface AnimatedPortraitProps {
   delay?: number;
   className?: string;
   sway?: boolean;
+  enabled?: boolean;
 }
 
 function AnimatedPortrait({
@@ -82,10 +83,11 @@ function AnimatedPortrait({
   delay = 0.2,
   className = '',
   sway = true,
+  enabled = true,
 }: AnimatedPortraitProps) {
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion) {
+  if (prefersReducedMotion || !enabled) {
     return <div className={className}>{children}</div>;
   }
 
@@ -126,12 +128,18 @@ interface InkWipeTextProps {
   children: React.ReactNode;
   delay?: number;
   className?: string;
+  enabled?: boolean;
 }
 
-function InkWipeText({ children, delay = 0.15, className = '' }: InkWipeTextProps) {
+function InkWipeText({
+  children,
+  delay = 0.15,
+  className = '',
+  enabled = true,
+}: InkWipeTextProps) {
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion) {
+  if (prefersReducedMotion || !enabled) {
     return <div className={className}>{children}</div>;
   }
 
@@ -308,6 +316,7 @@ function CoupleArchMomentSlide({
 
 interface ExactReelCardProps {
   activeIndex: number;
+  hasStarted: boolean;
   isPlaying: boolean;
   isFinished: boolean;
   onTogglePlay: () => void;
@@ -318,6 +327,7 @@ interface ExactReelCardProps {
 
 export function ExactReelCard({
   activeIndex,
+  hasStarted,
   isPlaying,
   isFinished,
   onTogglePlay,
@@ -390,7 +400,6 @@ export function ExactReelCard({
           />
         </>
       )}
-
       {/* Inner Arch Content Safe Area — Fluid Container-Relative Proportions for All Screen Sizes */}
       <div className="pointer-events-none relative z-20 flex h-full flex-col items-center justify-between px-[19%] pt-[22.5%] pb-[22.5%] text-center">
         <AnimatePresence mode="wait">
@@ -398,13 +407,17 @@ export function ExactReelCard({
           {currentSlide.id === 'title' && (
             <motion.div
               key="slide-title"
-              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              initial={prefersReducedMotion || !hasStarted ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6 }}
               className="flex h-full w-full flex-col items-center justify-between py-[2%]"
             >
-              <AnimatedPortrait delay={0.12} className="flex h-[28%] w-[88%] items-center justify-center">
+              <AnimatedPortrait
+                enabled={hasStarted}
+                delay={0.12}
+                className="flex h-[28%] w-[88%] items-center justify-center"
+              >
                 <BlendedIllustration
                   src={REEL_ASSETS.slide1Hands}
                   mask="horizontalMist"
@@ -413,7 +426,7 @@ export function ExactReelCard({
                 />
               </AnimatedPortrait>
 
-              <InkWipeText delay={0.25} className="my-auto">
+              <InkWipeText enabled={hasStarted} delay={0.25} className="my-auto">
                 <h1 className="font-marathi-display text-[11.2cqw] leading-[1.08] text-[#8A1123]">
                   साखरपुडा
                 </h1>
@@ -422,7 +435,12 @@ export function ExactReelCard({
                 </p>
               </InkWipeText>
 
-              <AnimatedPortrait delay={0.38} sway={false} className="flex h-[24%] w-[78%] items-center justify-center">
+              <AnimatedPortrait
+                enabled={hasStarted}
+                delay={0.38}
+                sway={false}
+                className="flex h-[24%] w-[78%] items-center justify-center"
+              >
                 <BlendedIllustration
                   src={REEL_ASSETS.iconRingsJasmine}
                   alt="Gold engagement rings resting on white jasmine blossoms"
@@ -839,119 +857,93 @@ export function ExactReelCard({
         </AnimatePresence>
       </div>
 
-      {/* Royal Velvet Closing Curtains & Thank You Finale */}
+      {/* Matching burgundy invitation finale */}
       <AnimatePresence>
         {isFinished && (
           <motion.div
-            key="curtain-finale"
-            initial={{ opacity: 1 }}
+            key="invitation-finale"
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.025 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 1 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 1.05 }}
+            exit={{ opacity: 0, scale: 1.02 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.9,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             className="pointer-events-auto absolute inset-0 z-30 overflow-hidden"
             role="region"
-            aria-label="Invitation complete — Thank You"
+            aria-label="Invitation finale"
+            style={{
+              background:
+                'radial-gradient(ellipse 75% 55% at 50% 42%, rgba(147,24,55,0.28), transparent 72%), linear-gradient(145deg, #2F0815 0%, #690D28 50%, #390714 100%)',
+            }}
           >
-            {/* Left Pleated Velvet Curtain */}
-            <motion.div
-              initial={prefersReducedMotion ? { x: '0%' } : { x: '-102%' }}
-              animate={{ x: '0%' }}
-              exit={{ x: '-102%' }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 1.05,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+            <div aria-hidden="true" className="absolute inset-[3%] rounded-2xl border border-[#E6C978]/60" />
+            <div aria-hidden="true" className="absolute inset-[4%] rounded-xl border border-[#E6C978]/20" />
+            <div
               aria-hidden="true"
-              className="absolute inset-y-0 left-0 w-1/2 border-r-[3px] border-[#DFB966] shadow-[6px_0_24px_rgba(20,2,5,0.65)]"
-              style={{
-                backgroundColor: '#5B0B17',
-                backgroundImage:
-                  'repeating-linear-gradient(90deg, rgba(24,2,6,0.52) 0%, rgba(138,17,35,0.22) 7%, rgba(180,38,58,0.16) 11%, rgba(38,4,9,0.58) 17%), linear-gradient(180deg, rgba(22,2,6,0.45) 0%, rgba(122,16,32,0.15) 45%, rgba(28,3,7,0.62) 100%)',
-              }}
-            >
-              {/* Inner gold brocade stripe */}
-              <div className="absolute inset-y-0 right-[6px] w-[1.5px] bg-[#E5C272]/45" />
-            </motion.div>
-
-            {/* Right Pleated Velvet Curtain */}
-            <motion.div
-              initial={prefersReducedMotion ? { x: '0%' } : { x: '102%' }}
-              animate={{ x: '0%' }}
-              exit={{ x: '102%' }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 1.05,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              aria-hidden="true"
-              className="absolute inset-y-0 right-0 w-1/2 border-l-[3px] border-[#DFB966] shadow-[-6px_0_24px_rgba(20,2,5,0.65)]"
-              style={{
-                backgroundColor: '#5B0B17',
-                backgroundImage:
-                  'repeating-linear-gradient(90deg, rgba(38,4,9,0.58) 0%, rgba(180,38,58,0.16) 6%, rgba(138,17,35,0.22) 10%, rgba(24,2,6,0.52) 17%), linear-gradient(180deg, rgba(22,2,6,0.45) 0%, rgba(122,16,32,0.15) 45%, rgba(28,3,7,0.62) 100%)',
-              }}
-            >
-              {/* Inner gold brocade stripe */}
-              <div className="absolute inset-y-0 left-[6px] w-[1.5px] bg-[#E5C272]/45" />
-            </motion.div>
-
-            {/* Top Royal Gold-Trimmed Curtain Pelmet */}
-            <motion.div
-              initial={prefersReducedMotion ? { y: '0%' } : { y: '-100%' }}
-              animate={{ y: '0%' }}
-              exit={{ y: '-100%' }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 0.7,
-                delay: prefersReducedMotion ? 0 : 0.15,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[10%] border-b-2 border-[#E3BE6A]/85 bg-gradient-to-b from-[#33040C] via-[#4D0713] to-[#650C1B] shadow-[0_10px_28px_rgba(12,1,4,0.6)]"
+              className="pointer-events-none absolute inset-x-[8%] top-[12%] h-[76%] rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(244,205,151,0.11),transparent_70%)]"
             />
 
-            {/* Clickable Middle Curtain Zone to Reopen & Replay */}
-            <button
-              type="button"
-              onClick={onReplay}
-              aria-label="Reopen curtains and replay invitation"
-              className="absolute inset-y-[10%] left-[12%] right-[12%] z-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5DA95]/70 rounded-xl"
-            />
-
-            {/* Centered Thank You Message */}
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 10 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, transition: { duration: prefersReducedMotion ? 0 : 0.25 } }}
+              exit={{ opacity: 0, scale: 0.98, y: -8 }}
               transition={{
-                duration: prefersReducedMotion ? 0 : 0.7,
-                delay: prefersReducedMotion ? 0 : 0.85,
+                duration: prefersReducedMotion ? 0 : 0.72,
+                delay: prefersReducedMotion ? 0 : 0.2,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="pointer-events-none relative z-40 flex h-full w-full flex-col items-center justify-center px-[12%] text-center"
-              style={{
-                background:
-                  'radial-gradient(ellipse 72% 48% at 50% 50%, rgba(36,3,8,0.68) 0%, rgba(36,3,8,0.22) 55%, rgba(36,3,8,0) 80%)',
-              }}
+              className="pointer-events-none relative z-10 flex h-full w-full flex-col items-center justify-between px-[12%] pt-[7%] pb-[7%] text-center"
             >
-              <GoldHeartDivider className="mb-[4cqw] opacity-90 [&>svg]:text-[#E8C97B]" />
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.75,
+                  delay: prefersReducedMotion ? 0 : 0.28,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="relative h-[38%] w-[76%] overflow-hidden rounded-t-[50%_42%] rounded-b-[10%] border-2 border-[#E6C978]/85 bg-[#F8F1E5] p-[1.3cqw] shadow-[0_14px_38px_rgba(0,0,0,0.28)]"
+              >
+                <div className="h-full w-full overflow-hidden rounded-t-[50%_42%] rounded-b-[8%] border border-[#B18A4D]/50 bg-[#F8F1E5]">
+                  <img
+                    src={REEL_ASSETS.slide7CoupleSwing}
+                    alt="Couple seated together on a floral swing"
+                    className="h-full w-full object-contain mix-blend-multiply"
+                  />
+                </div>
+              </motion.div>
 
-              <h2 className="font-marathi-display text-[13cqw] leading-[1.1] text-[#F7DF9E] drop-shadow-[0_3px_14px_rgba(0,0,0,0.65)]">
-                धन्यवाद
+              <GoldHeartDivider className="mt-[2.4cqw] opacity-90 [&>svg]:text-[#E8C97B]" />
+
+              <h2 className="mt-[1.8cqw] font-marathi-display text-[8.2cqw] leading-[1.2] text-[#F7DF9E] drop-shadow-[0_3px_14px_rgba(0,0,0,0.4)]">
+                लवकरच भेटूया
               </h2>
 
-              <p className="mt-[1cqw] font-crest text-[7.8cqw] italic tracking-wide text-[#FFF7E6] drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)]">
-                Thank You
+              <p className="mt-[0.6cqw] font-crest text-[5.8cqw] italic tracking-wide text-[#FFF7E6]">
+                See You Soon
               </p>
 
-              <p className="mt-[3.5cqw] max-w-[90%] font-marathi-body text-[3.8cqw] leading-[1.6] font-medium text-[#F5E3C8]">
-                आपण उपस्थित राहावे
+              <p className="mt-[2.5cqw] max-w-[92%] font-marathi-body text-[3.1cqw] leading-[1.65] font-medium text-[#F5E3C8]">
+                आपल्या उपस्थितीने या मंगल सोहळ्याची शोभा वाढेल.
               </p>
 
-              <p className="mt-[3.5cqw] font-marathi-body text-[3.2cqw] font-semibold tracking-wide text-[#E7C77A]">
+              <p className="mt-[1.8cqw] font-marathi-body text-[2.8cqw] font-semibold tracking-wide text-[#E7C77A]">
                 {ENGAGEMENT_DATA.bride.firstMarathi} &amp; {ENGAGEMENT_DATA.groom.firstMarathi} · २७ डिसेंबर २०२६
               </p>
 
-              <GoldDiamondDivider className="mt-[4.5cqw] opacity-85 [&>svg]:text-[#E8C97B]" />
+              <GoldDiamondDivider className="mt-[2.6cqw] opacity-85 [&>svg]:text-[#E8C97B]" />
+              <p className="mt-[1.5cqw] font-crest text-[2.8cqw] tracking-[0.2em] text-[#F0D9A5]/70">
+                ankita_wavecode
+              </p>
             </motion.div>
+
+            <button
+              type="button"
+              onClick={onReplay}
+              aria-label="Replay invitation"
+              className="absolute inset-0 z-20 cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#F5DA95]/70"
+            />
           </motion.div>
         )}
       </AnimatePresence>
