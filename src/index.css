@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-marathi-display: "Rozha One", "Noto Sans Devanagari", Georgia, serif;
+  --font-marathi-body: "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-marathi-body);
+    background-color: #F3ECE2;
+    color: #2F1D19;
+  }
+}
+
+.font-marathi-display {
+  font-family: var(--font-marathi-display);
+}
+
+.font-marathi-body {
+  font-family: var(--font-marathi-body);
+}
+
+.font-crest {
+  font-family: var(--font-serif);
+}
+
+@keyframes gold-sheen {
+  0% {
+    background-position: -180% center;
+  }
+  100% {
+    background-position: 180% center;
+  }
+}
+
+.marathi-gold-text {
+  background: linear-gradient(
+    105deg,
+    #9C6B1D 0%,
+    #C79438 35%,
+    #E6C47A 50%,
+    #B57F2A 68%,
+    #8A5D16 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-sheen 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marathi-gold-text {
+    animation: none;
+    background: none;
+    color: #A57222;
+  }
+}
